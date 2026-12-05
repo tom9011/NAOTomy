@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NAOTomy.Cli/NAOTomy.Cli.csproj" />
+    <Project Path="src/NAOTomy/NAOTomy.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sample/Sample.csproj" />
+  </Folder>
+</Solution>

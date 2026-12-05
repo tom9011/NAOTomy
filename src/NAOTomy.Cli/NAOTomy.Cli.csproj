@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>NAOTomy.Cli</RootNamespace>
+    <PackageId>NAOTomy.Tool</PackageId>
+    <Description>Command-line tool: dumps types, methods, fields and strings from .NET NativeAOT binaries.</Description>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>naotomy</ToolCommandName>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NAOTomy\NAOTomy.csproj" />
+  </ItemGroup>
+</Project>

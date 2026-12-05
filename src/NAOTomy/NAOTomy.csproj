@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Reads types, methods and fields out of .NET NativeAOT binaries.</Description>
+    <!-- warnings from the verbatim NativeFormat reader -->
+    <NoWarn>$(NoWarn);CS0169;CS0282;CS0649</NoWarn>
+  </PropertyGroup>
+</Project>

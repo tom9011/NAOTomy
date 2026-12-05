@@ -1,0 +1,15 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,json,csproj,props,slnx}]
+indent_size = 2
+
+# Copied verbatim from dotnet/runtime: treat as generated (no nullable context, no analyzers).
+[src/NAOTomy/NativeFormat/**.cs]
+generated_code = true

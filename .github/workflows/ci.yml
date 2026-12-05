@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    name: verify (${{ matrix.tfm }})
+    runs-on: windows-latest
+    continue-on-error: ${{ matrix.preview }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tfm: net10.0, sdk: 10.0.x, quality: ga, preview: false }
+          - { tfm: net11.0, sdk: 11.0.x, quality: ga, preview: false }
+          # early warning for format changes in the next .NET
+          - { tfm: net12.0, sdk: 12.0.x, quality: preview, preview: true }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+          dotnet-quality: ${{ matrix.quality }}
+
+      # The NativeAOT link step looks up the MSVC toolchain with vswhere.
+      - run: Add-Content $env:GITHUB_PATH "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+
+      - run: dotnet build src/NAOTomy.Cli -c Release
+
+      - run: dotnet pack -c Release -o out/pkg
+
+      - run: dotnet publish tests/Sample -c Release -r win-x64 -p:SampleTfm=${{ matrix.tfm }} -o out
+
+      - name: Dump and check against the linker map
+        run: dotnet run --project src/NAOTomy.Cli -c Release --no-build -- out/Sample.exe -o out/dump.txt --json out/dump.json --types out/types.h --dummy out/dummy --verify out/Sample.map
+
+      - name: Check against the running program
+        run: dotnet run tests/RuntimeCompare.cs -- out/Sample.exe out/dump.json
+
+      - name: Check the dummy assembly against the original
+        run: dotnet run tests/ShapeCompare.cs -- tests/Sample/bin/Release/${{ matrix.tfm }}/win-x64/Sample.dll out/dummy/Sample.dll
+
+      - name: Compile the C layouts and prototypes
+        run: dotnet run tests/LayoutCheck.cs -- out/dump.json
+
+      - name: Compile code against the dummies
+        run: |
+          $major = "${{ matrix.tfm }}".Substring(3).Split('.')[0]
+          $csc = Get-ChildItem "$env:DOTNET_ROOT/sdk/*/Roslyn/bincore/csc.dll" | Select-Object -Last 1
+          $core = Get-ChildItem "$env:DOTNET_ROOT/shared/Microsoft.NETCore.App/$major.*/System.Private.CoreLib.dll" | Select-Object -Last 1
+          dotnet $csc -nologo -noconfig -nostdlib -target:library -out:out/Mod.dll -r:out/dummy/Sample.dll "-r:$core" tests/Mod.cs
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dump-${{ matrix.tfm }}
+          path: |
+            out/dump.txt
+            out/types.h
+
+  aot:
+    name: NativeAOT build of the tool
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - run: Add-Content $env:GITHUB_PATH "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+
+      - run: dotnet publish src/NAOTomy.Cli -c Release -r win-x64 -p:PublishAot=true -o out/aot
+
+      - name: Dump itself
+        run: |
+          Move-Item out/aot/NAOTomy.Cli.exe out/aot/naotomy.exe
+          out/aot/naotomy.exe out/aot/naotomy.exe -o out/aot/self.txt
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naotomy-win-x64
+          path: out/aot/naotomy.exe

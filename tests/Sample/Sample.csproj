@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Test fixture: a NativeAOT build whose linker map is the ground truth for verifying NAOTomy. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <SampleTfm Condition="'$(SampleTfm)' == ''">net10.0</SampleTfm>
+    <TargetFramework>$(SampleTfm)</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Rooted like a game's own assemblies: everything is compiled and reflection-visible. -->
+    <TrimmerRootAssembly Include="Sample" />
+    <LinkerArg Include="/MAP:$(NativeOutputPath)$(TargetName).map" />
+  </ItemGroup>
+  <Target Name="CopyLinkerMap" AfterTargets="Publish">
+    <Copy SourceFiles="$(NativeOutputPath)$(TargetName).map" DestinationFolder="$(PublishDir)" />
+  </Target>
+</Project>
