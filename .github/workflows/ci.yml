@@ -20,13 +20,13 @@ jobs:
           # Early warning for format changes in the next .NET. Enable once its first preview ships (usually February):
           # - { tfm: net12.0, sdk: 12.0.x, quality: preview, preview: true }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.quality }}
@@ -60,7 +60,7 @@ jobs:
           dotnet $csc -nologo -noconfig -nostdlib -target:library -out:out/Mod.dll -r:out/dummy/Sample.dll "-r:$core" tests/Mod.cs
           exit $LASTEXITCODE
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dump-${{ matrix.tfm }}
@@ -72,9 +72,9 @@ jobs:
     name: NativeAOT build of the tool
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -88,7 +88,7 @@ jobs:
           out/aot/naotomy.exe out/aot/naotomy.exe -o out/aot/self.txt
           exit $LASTEXITCODE
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: naotomy-win-x64
           path: out/aot/naotomy.exe
