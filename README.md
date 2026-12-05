@@ -39,7 +39,8 @@ naotomy <image.exe> [options]
   --verify <map>     check against an MSVC linker map of the same build
 ```
 
-Until there is a release, build the tool from source. As a `dotnet tool`:
+[Releases](../../releases) have `naotomy.exe` for win-x64, with the disassembler scripts. To build from source, as a
+`dotnet tool`:
 
 ```
 dotnet pack -c Release -o out/pkg
